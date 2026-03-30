@@ -1,36 +1,92 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# FastTix — Solução Enterprise para Ticketing e Alta Concorrência
 
-## Getting Started
+O **FastTix** é uma plataforma de venda de ingressos de última geração, desenvolvida para atender às demandas de eventos de grande porte com tráfego intenso e alta concorrência de compra. O projeto foi concebido sob os pilares de **estabilidade**, **segurança transacional** e **experiência de usuário premium**.
 
-First, run the development server:
+---
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## 💎 Proposta de Valor
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Diferente de plataformas de e-commerce convencionais, o FastTix implementa mecanismos de controle de inventário em tempo real e uma interface imersiva voltada para a conversão.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+* **Infraestrutura Anti-Gargalo:** Utilização de Next.js para renderização híbrida, garantindo tempos de resposta inferiores a 100ms.
+* **Segurança de Inventário:** Implementação de *Cart Lock* (reserva temporária) para evitar o *overselling* (vender mais do que o estoque disponível).
+* **Experiência Imersiva:** Design *Cyber-Vivid* com foco em usabilidade mobile-first e efeitos visuais de alta fidelidade.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
+## 🛠️ Stack Tecnológica
 
-To learn more about Next.js, take a look at the following resources:
+| Camada | Tecnologia | Justificativa Técnica |
+| :--- | :--- | :--- |
+| **Framework** | Next.js 15+ (App Router) | Otimização de SEO, SSR e roteamento dinâmico assíncrono. |
+| **Linguagem** | TypeScript | Garantia de integridade de dados e redução de bugs em tempo de execução. |
+| **Estilização** | Tailwind CSS | Design atômico, responsividade fluida e performance de CSS-in-JS nula. |
+| **Estado** | Zustand | Gerenciamento de estado global leve e escalável sem a complexidade do Redux. |
+| **Ícones** | Lucide React | Biblioteca de vetores leve e consistente com a identidade visual. |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## ⚙️ Arquitetura e Integrações
 
-## Deploy on Vercel
+### Camada de API (BFF - Backend for Frontend)
+A aplicação utiliza **Route Handlers** nativos para processar lógica sensível no servidor (Node.js), isolando as regras de negócio do cliente:
+* **Endpoint de Reserva:** `/api/reservations` valida estoque, cupons e recalcula preços de forma autoritativa.
+* **Tratamento de Erros:** Implementação de *Error Boundaries* e interceptores de API para gestão de falhas de rede.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Lógica Financeira (Tabela Price)
+Para o parcelamento no cartão de crédito, o sistema utiliza o sistema de amortização francês para cálculo de juros compostos:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+$$PMT = PV \times \frac{i(1+i)^n}{(1+i)^n - 1}$$
+
+> Onde **PMT** é o valor da parcela, **PV** o valor presente (total do pedido), **i** a taxa de juros mensal e **n** o número de períodos (parcelas).
+
+---
+
+## 🌟 Funcionalidades de Destaque
+
+### 1. Vitrine Interativa
+* **Hero Slider:** Carrossel dinâmico controlado por estado com auto-play e transições suaves de alta performance.
+* **Spotlight Cards:** Efeito de iluminação interativa que reage à posição do cursor, elevando o valor percebido da marca.
+* **Moving Background:** Fundo dinâmico com orbes de luz que proporcionam profundidade visual sem comprometer o CLS (Cumulative Layout Shift).
+
+### 2. Fluxo de Checkout Inteligente
+* **Sistema de Cupons:** Validação imediata de códigos promocionais com impacto direto no cálculo de subtotal e total.
+* **Timer de Reserva:** Contador visual e lógico sincronizado com o estado global para expiração de itens e liberação de estoque.
+
+### 3. Gateway de Pagamento Simulado
+* **PIX Dinâmico:** Geração de QR Code e função "Copia e Cola" para pagamentos instantâneos.
+* **Smart Credit Card:** Validação visual de dados do cartão e seleção de parcelamento com cálculo de juros em tempo real.
+
+---
+
+## 📂 Organização do Projeto
+
+A estrutura de diretórios segue o padrão de **Clean Architecture** para facilitar a manutenção e escalabilidade:
+
+* `/src/app`: Definição de rotas, layouts e API endpoints.
+* `/src/components`: Componentes desacoplados (UI, Feature e Common).
+* `/src/hooks`: Lógica de interface reutilizável (timers, queue, cart).
+* `/src/services`: Camada de comunicação HTTP pura.
+* `/src/store`: Fontes da verdade da aplicação (Zustand).
+
+---
+
+## 🚀 Instalação e Execução
+
+### Pré-requisitos
+* Node.js 18.x ou superior.
+* NPM ou Yarn.
+
+### Passos
+1.  **Instalar dependências:**
+    ```bash
+    npm install
+    ```
+2.  **Rodar em modo de desenvolvimento:**
+    ```bash
+    npm run dev
+    ```
+
+---
+
+**Entrega técnica realizada por Fernando Rodrigues** *Desenvolvedor Front-end*
