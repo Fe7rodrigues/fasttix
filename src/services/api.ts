@@ -1,7 +1,7 @@
 /**
  * URL base da API. Em um ambiente real, isso deve vir de variáveis de ambiente (.env).
  */
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080/api';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || '/api';
 
 /**
  * Interface padronizada para erros da API.

@@ -10,7 +10,7 @@ export interface Event {
 export interface TicketBatch {
   id: string;
   eventId: string;
-  name: string; // Exemplo: "Lote 1", "Área VIP"
+  name: string;
   price: number;
   availableQuantity: number;
 }
@@ -22,12 +22,17 @@ export interface CartItem {
   name: string;
   price: number;
   quantity: number;
-  expiresAt: number; // Timestamp em milissegundos para o "Cart Lock"
+  expiresAt: number;
 }
 
 export interface QueueState {
   inQueue: boolean;
   position: number | null;
-  estimatedWaitTime: number | null; // Tempo em minutos
+  estimatedWaitTime: number | null;
   status: 'idle' | 'waiting' | 'turn_active' | 'expired';
+}
+
+export interface Coupon {
+  code: string;
+  discountPercentage: number;
 }
