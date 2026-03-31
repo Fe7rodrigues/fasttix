@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, CreditCard, ShieldCheck, AlertCircle } from 'lucide-react';
+import { ArrowLeft, CreditCard, ShieldCheck, AlertCircle, User, Lock } from 'lucide-react';
 import { useTicketStore } from '@/store/useTicketStore';
 import { OrderSummary } from '@/components/checkout/OrderSummary';
 import { CartTimer } from '@/components/checkout/CartTimer';
@@ -13,28 +13,30 @@ import { ticketService } from '@/services/ticketService';
 
 export default function CheckoutPage() {
   const router = useRouter();
-  const { cart, coupon, clearCart } = useTicketStore();
+  
+  // 1. Extraímos a variável "user" do estado global
+  const { cart, coupon, clearCart, user } = useTicketStore();
   const hasItems = cart.length > 0;
 
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handlePaymentAdvance = async () => {
+    // 2. Trava de segurança extra caso o botão seja burlado no HTML
+    if (!user) {
+      setError('Você precisa estar logado para processar o pagamento.');
+      return;
+    }
+
     try {
       setIsProcessing(true);
       setError(null);
 
-      // 1. Chama a API do Back-end que criamos na etapa anterior
       const response = await ticketService.reserveTickets(cart, coupon?.code);
-
-      // 2. Limpa o carrinho local, pois a reserva agora está garantida pelo servidor
       clearCart();
-
-      // 3. Redireciona o usuário para a tela de pagamento com o ID da reserva
       router.push(`/payment/${response.reservationId}`);
       
     } catch (err: any) {
-      // Captura erros da API (ex: Lote esgotado) e exibe na tela
       setError(err.message || 'Falha ao processar a reserva. Tente novamente.');
     } finally {
       setIsProcessing(false);
@@ -42,7 +44,7 @@ export default function CheckoutPage() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8 animate-in fade-in duration-500">
+    <div className="max-w-4xl mx-auto space-y-8 animate-in fade-in duration-500 py-8 px-4">
       <div className="flex items-center gap-4">
         <Link 
           href="/" 
@@ -87,6 +89,20 @@ export default function CheckoutPage() {
             <CartTimer />
             
             <div className="bg-slate-900/50 backdrop-blur-sm p-6 rounded-3xl shadow-2xl border border-slate-800 sticky top-24">
+              
+              {/* Aviso de Login Necessário (Exibido apenas se deslogado) */}
+              {!user && (
+                <div className="mb-6 p-4 bg-amber-500/10 border border-amber-500/20 rounded-xl flex items-start gap-3">
+                  <Lock className="h-5 w-5 text-amber-400 shrink-0 mt-0.5" />
+                  <div className="space-y-1">
+                    <p className="text-sm font-bold text-amber-400">Identificação Obrigatória</p>
+                    <p className="text-xs text-amber-400/80 leading-relaxed">
+                      Para a emissão de ingressos nominais e por medidas antifraude, é necessário fazer login.
+                    </p>
+                  </div>
+                </div>
+              )}
+
               {error && (
                 <div className="mb-4 p-3 bg-red-900/20 border border-red-500/30 rounded-lg flex items-start gap-2 text-red-400 text-sm animate-in shake">
                   <AlertCircle className="h-5 w-5 shrink-0" />
@@ -94,14 +110,28 @@ export default function CheckoutPage() {
                 </div>
               )}
 
-              <Button 
-                className="w-full py-4 text-lg" 
-                variant="primary"
-                onClick={handlePaymentAdvance}
-                isLoading={isProcessing}
-              >
-                {isProcessing ? 'Processando...' : 'Confirmar Pagamento'}
-              </Button>
+              {/* Renderização Condicional do Botão */}
+              {user ? (
+                <Button 
+                  className="w-full py-4 text-lg" 
+                  variant="primary"
+                  onClick={handlePaymentAdvance}
+                  isLoading={isProcessing}
+                >
+                  {isProcessing ? 'Processando...' : 'Confirmar Pagamento'}
+                </Button>
+              ) : (
+                <Link href="/account" className="block w-full">
+                  <Button 
+                    className="w-full py-4 text-base bg-gradient-to-r from-slate-800 to-slate-700 hover:from-slate-700 hover:to-slate-600 border border-slate-600 flex items-center justify-center gap-2" 
+                    variant="primary"
+                  >
+                    <User className="h-5 w-5" />
+                    Fazer Login para Continuar
+                  </Button>
+                </Link>
+              )}
+
               <div className="flex items-center justify-center gap-2 mt-5 text-xs text-slate-500 font-medium">
                 <ShieldCheck className="h-4 w-4 text-emerald-500" />
                 <span>Ambiente seguro e criptografado</span>

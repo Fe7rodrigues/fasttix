@@ -25,14 +25,30 @@ export interface CartItem {
   expiresAt: number;
 }
 
-export interface QueueState {
-  inQueue: boolean;
-  position: number | null;
-  estimatedWaitTime: number | null;
-  status: 'idle' | 'waiting' | 'turn_active' | 'expired';
-}
-
 export interface Coupon {
   code: string;
   discountPercentage: number;
+}
+
+export interface User {
+  id: string;
+  firstName: string;
+  email: string;
+  cpf: string;
+  phone: string;
+  cep: string;
+  address: string;
+  addressNumber: string; // Novo campo específico para o número
+}
+
+export interface Order {
+  id: string;
+  reservationId: string;
+  finalTotal: number;
+  items: Array<{
+    batchId: string;
+    name: string;
+    quantity: number;
+    nominalUserCpf?: string;
+  }>;
 }
